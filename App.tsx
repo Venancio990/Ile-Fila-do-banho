@@ -35,7 +35,15 @@ export default function App() {
   }
 
   if (member!== null){
-    return<QueueScreen member={member}/>
+    return(
+      <QueueScreen
+        member={member}
+        onLogout={() => {
+          setMember(null);
+          setScreen("login");
+        }}
+        />
+      );
   }
 
   if(screen === "register"){
