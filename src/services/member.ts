@@ -22,6 +22,6 @@ export async function getMember(ileId:string, uid: string): Promise<Member | nul
         return null;
     }
 
-    return { id:uid, name: snap.data().name, role: snap.data().role};
+    return { id:uid, ileId: ileId, name: snap.data().name, role: snap.data().role};
     
 }

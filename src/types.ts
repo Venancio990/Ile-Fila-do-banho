@@ -29,6 +29,7 @@ export type Member = {
     id:string;
     name:string;
     role:Role;
+    ileId:string
 };
 
 export type QueueEntry = {
