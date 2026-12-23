@@ -1,17 +1,14 @@
-import {doc, getDoc, updateDoc,setDoc} from "firebase/firestore";
+import {doc, getDoc,setDoc} from "firebase/firestore";
 import { db } from "../firebase";
 import { Member } from "../types";
 
-export function normalizeName(name:string): string{
-    return name.trim().toLowerCase();
-}
+
 
 export async function saveMember(ileId: string, uid: string, name: string): Promise<void>{
     const ref = doc(db, "iles", ileId, "members", uid);
     const snap = await getDoc(ref);
 
     if(snap.exists()){
-        await updateDoc(ref, {name: name});
         return;
     }
 

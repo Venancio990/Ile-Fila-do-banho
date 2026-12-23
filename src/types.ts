@@ -14,7 +14,7 @@ export type QueueStatus =
 export type IleSettings = {
     responseTimeoutMinutes: number;
     maxBathMinutes: number;
-    positionBack:number;
+    positionsBack:number;
 
 };
 
