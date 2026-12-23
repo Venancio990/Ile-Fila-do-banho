@@ -1,5 +1,7 @@
 import type { Timestamp } from "firebase/firestore";
 
+//aqui eh so declaracao de variavel....
+
 export type Role = "admin" | "user";
 
 export type QueueStatus =
