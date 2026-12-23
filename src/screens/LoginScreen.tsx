@@ -11,7 +11,6 @@ export default function LoginScreen(){
   try {
     await signIn();
 
-    // 🎯 DESAFIO: complete o ???
     const ileId = await findIleId(normalizeCode(code));
 
     if (ileId === null) {
