@@ -1,0 +1,41 @@
+import type { Timestamp } from "firebase/firestore";
+
+export type Role = "admin" | "user";
+
+export type QueueStatus =
+    | "waiting"
+    |"called"
+    |"on_the_way"
+    |"in_bath"
+    |"done";
+
+export type IleSettings = {
+    responseTimeoutMinutes: number;
+    maxBathMinutes: number;
+    positionBack:number;
+
+};
+
+export type Ile = {
+    id:string;
+    name:string;
+    accessCode:string;
+    settings:IleSettings;
+};
+
+export type Member = {
+    id:string;
+    name:string;
+    role:Role;
+};
+
+export type QueueEntry = {
+    id:string;
+    memberId:string;
+    memberName:string;
+    status:QueueStatus;
+    order:number;
+    joinedAt: Timestamp|null;
+
+};
+
