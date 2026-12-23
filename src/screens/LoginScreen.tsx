@@ -1,14 +1,29 @@
 import { useState } from "react";
-import {Button, Text, TextInput, View} from "react-native";
-import { normalizeCode } from "../services/auth";
+import {Alert, Button, Text, TextInput, View} from "react-native";
+import { normalizeCode, signIn } from "../services/auth";
+import { findIleId } from "../services/ile";
 
 export default function LoginScreen(){
     const[name, setName] = useState("");
     const[code, setCode] = useState("");
     
-    function handleEnter(){
-        console.log(name.trim(), normalizeCode(code));
+    async function handleEnter() {
+  try {
+    await signIn();
+
+    // 🎯 DESAFIO: complete o ???
+    const ileId = await findIleId(normalizeCode(code));
+
+    if (ileId === null) {
+      Alert.alert("Código não encontrado", "Confira com o seu ilê.");
+      return;
     }
+
+    Alert.alert("Entrou!", "Ilê: " + ileId);
+  } catch (error) {
+    console.log("Deu erro:", error);
+  }
+}
 
     return(
         <View style={{ flex: 1, justifyContent: "center", padding: 24, gap: 12 }}>
