@@ -44,3 +44,6 @@ yarn-error.*
 
 # grafo gerado pelo graphify
 graphify-out/
+
+# instrucoes do Claude, so no meu computador
+CLAUDE.md

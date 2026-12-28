@@ -8,6 +8,7 @@ import {
   leaveQueue,
   listenQueue,
   updateStatus,
+  passTurn,
 } from "../services/queue";
 
 type Props = {
@@ -77,6 +78,19 @@ export default function QueueScreen({ member, onLogout }: Props) {
     }
   }
 
+  async function handlePassTurn() {
+    setLoading(true);
+    try {
+      await passTurn(member, entries);
+    } catch (e) {
+      console.log(e);
+      Alert.alert("Tente novamente");
+    } finally {
+      setLoading(false);
+    }
+
+  }
+
   async function handleLogout() {
     await logout();
     onLogout();
@@ -122,9 +136,16 @@ export default function QueueScreen({ member, onLogout }: Props) {
       )}
       {isMyTurn && myEntry?.status !== "in_bath" && (
         <Button
-        title="Entrar no Banho"
-        onPress={() => handleStatus("in_bath")}
-        disabled={loading}
+          title="Entrar no Banho"
+          onPress={() => handleStatus("in_bath")}
+          disabled={loading}
+        />
+      )}
+      {isMyTurn && entries.length > 1 && myEntry?.status !== "in_bath" && (
+        <Button
+          title="Passar próximo na frente"
+          onPress={handlePassTurn}
+          disabled={loading}
         />
       )}
       {myEntry?.status === "in_bath" && (

@@ -9,9 +9,8 @@ import {
 	query,
 	serverTimestamp,
 	setDoc,
-    deleteDoc,
+	deleteDoc,
 	updateDoc,
-
 } from "firebase/firestore";
 import { db } from "../firebase";
 import type { Member, QueueEntry, QueueStatus } from "../types";
@@ -52,19 +51,38 @@ export async function joinQueue(member: Member): Promise<boolean> {
 }
 
 export async function leaveQueue(member: Member): Promise<void> {
-    const ref = doc(db, "iles", member.ileId, "queue", member.id);
-    
-    await deleteDoc(ref);
+	const ref = doc(db, "iles", member.ileId, "queue", member.id);
 
+	await deleteDoc(ref);
 }
 
-export async function updateStatus(member:Member, status: QueueStatus): Promise<void> {
-
+export async function updateStatus(
+	member: Member,
+	status: QueueStatus,
+): Promise<void> {
 	const ref = doc(db, "iles", member.ileId, "queue", member.id);
-	
+
 	await updateDoc(ref, {
 		status: status,
 	});
+}
+
+// Deixa a proxima pessoa passar na sua frente
+export async function passTurn(
+	member: Member,
+	entries: QueueEntry[],
+): Promise<void> {
+	const next = entries[1];
+	const afterNext = entries[2];
+
+	if (!next) {
+		return;
+	}
+
+	const newOrder = afterNext ? (next.order + afterNext.order) / 2 : next.order + 1;
+
+	const ref = doc(db,"iles",member.ileId, "queue", member.id);
+	await updateDoc(ref, {order: newOrder, status:"waiting"});
 }
 
 export function listenQueue(
