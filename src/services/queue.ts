@@ -10,10 +10,11 @@ import {
 	serverTimestamp,
 	setDoc,
     deleteDoc,
+	updateDoc,
 
 } from "firebase/firestore";
 import { db } from "../firebase";
-import type { Member, QueueEntry } from "../types";
+import type { Member, QueueEntry, QueueStatus } from "../types";
 
 async function getNextOrder(ileId: string): Promise<number> {
 	const q = query(
@@ -55,6 +56,15 @@ export async function leaveQueue(member: Member): Promise<void> {
     
     await deleteDoc(ref);
 
+}
+
+export async function updateStatus(member:Member, status: QueueStatus): Promise<void> {
+
+	const ref = doc(db, "iles", member.ileId, "queue", member.id);
+	
+	await updateDoc(ref, {
+		status: status,
+	});
 }
 
 export function listenQueue(

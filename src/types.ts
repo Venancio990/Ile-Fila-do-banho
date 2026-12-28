@@ -5,7 +5,7 @@ import type { Timestamp } from "firebase/firestore";
 export type Role = "admin" | "user";
 
 export type QueueStatus =
-    | "waiting"
+    |"waiting"
     |"called"
     |"on_the_way"
     |"in_bath"

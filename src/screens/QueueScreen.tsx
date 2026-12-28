@@ -1,19 +1,35 @@
 import { Text, View, Button } from "react-native";
 import { logout } from "../services/session";
-import type { Member, QueueEntry } from "../types";
+import type { Member, QueueEntry, QueueStatus } from "../types";
 import { useState, useEffect } from "react";
 import { Alert, FlatList } from "react-native";
-import { joinQueue, leaveQueue, listenQueue } from "../services/queue";
+import {
+  joinQueue,
+  leaveQueue,
+  listenQueue,
+  updateStatus,
+} from "../services/queue";
 
 type Props = {
   member: Member;
   onLogout: () => void;
 };
 
+// Texto que aparece na tela para cada status do banco
+const statusLabels: Record<QueueStatus, string> = {
+  waiting: "Aguardando",
+  called: "Chamado",
+  on_the_way: "A caminho",
+  in_bath: "No banho",
+  done: "Terminou",
+};
+
 export default function QueueScreen({ member, onLogout }: Props) {
   const [loading, setLoading] = useState(false);
   const [entries, setEntries] = useState<QueueEntry[]>([]);
-  const isQueued = entries.some((entries) => entries.memberId === member.id);
+  // A vaga da pessoa logada, ou undefined se ela não está na fila
+  const myEntry = entries.find((entry) => entry.memberId === member.id);
+  const isMyTurn = entries[0]?.memberId === member.id;
 
   useEffect(() => {
     return listenQueue(member.ileId, setEntries);
@@ -30,6 +46,7 @@ export default function QueueScreen({ member, onLogout }: Props) {
         Alert.alert("Você já está na fila.");
       }
     } catch (error) {
+      console.log(error);
       Alert.alert("Tente novamente.");
     } finally {
       setLoading(false);
@@ -39,21 +56,31 @@ export default function QueueScreen({ member, onLogout }: Props) {
   async function handleLeave() {
     setLoading(true);
     try {
-      const joined = await leaveQueue(member);
-
+      await leaveQueue(member);
     } catch (e) {
+      console.log(e);
       Alert.alert("Tente novamente.");
     } finally {
       setLoading(false);
     }
   }
 
-
-
-    async function handleLogout() {
-      await logout();
-      onLogout();
+  async function handleStatus(status: QueueStatus) {
+    setLoading(true);
+    try {
+      await updateStatus(member, status);
+    } catch (e) {
+      console.log(e);
+      Alert.alert("Tente novamente.");
+    } finally {
+      setLoading(false);
     }
+  }
+
+  async function handleLogout() {
+    await logout();
+    onLogout();
+  }
 
   return (
     <View
@@ -71,21 +98,42 @@ export default function QueueScreen({ member, onLogout }: Props) {
         keyExtractor={(item) => item.id}
         renderItem={({ item, index }) => (
           <Text style={{ fontSize: 18, paddingVertical: 8 }}>
-            {index + 1}º {item.memberName}
+            {index + 1}º {item.memberName} - {statusLabels[item.status]}
           </Text>
         )}
         ListEmptyComponent={<Text>A fila está vazia.</Text>}
       />
-      {isQueued ? (
-        <Button
-          title={loading ? "Saindo..." : "Sair da fila"}
-          onPress={handleJoin}
-          disabled={loading}
-        />
-      ):(
+      {!myEntry && (
         <Button
           title={loading ? "Entrando..." : "Entrar na fila"}
           onPress={handleJoin}
+          disabled={loading}
+        />
+      )}
+      {isMyTurn && myEntry?.status === "waiting" && (
+        <>
+          <Text style={{ fontSize: 20 }}>É a sua vez!</Text>
+          <Button
+            title="Estou a caminho"
+            onPress={() => handleStatus("on_the_way")}
+            disabled={loading}
+          />
+        </>
+      )}
+      {isMyTurn && myEntry?.status !== "in_bath" && (
+        <Button
+        title="Entrar no Banho"
+        onPress={() => handleStatus("in_bath")}
+        disabled={loading}
+        />
+      )}
+      {myEntry?.status === "in_bath" && (
+        <Button title="Terminei" onPress={handleLeave} disabled={loading} />
+      )}
+      {myEntry && myEntry.status !== "in_bath" && (
+        <Button
+          title="Sair da fila"
+          onPress={handleLeave}
           disabled={loading}
         />
       )}
